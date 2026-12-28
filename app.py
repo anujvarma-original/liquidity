@@ -5,6 +5,12 @@ from monitor import load,build,table,today,ids,datetime,ZoneInfo,pd
 st.set_page_config(page_title="Liquidity Is King",layout="wide")
 @st.cache_data(ttl=3600,show_spinner="Checking funding, credit and market data…")
 def read():
+    import os
+    try:
+        key=st.secrets.get("fred",{}).get("api_key")
+        if key: os.environ["FRED_API_KEY"]=key
+    except FileNotFoundError:
+        pass
     return load(), datetime.now(ZoneInfo("America/New_York")).strftime("%b %d · %H:%M ET")
 
 st.caption("ANUJ VARMA    /    US MARKETS                                     •    LIQUIDITY IS KING")
@@ -69,6 +75,8 @@ def dashboard():
     st.subheader("Liquidity conditions")
     show(df.iloc[7:])
     st.caption("A thin reverse repo buffer indicates less capacity to absorb issuance. Treasury cash and net liquidity overlap. Counts measure triggered rules, not independent signals or crisis probabilities.")
+    from daily_email import render
+    st.download_button("Preview email as HTML",render(df,hist)[2],"daily-preview.html","text/html")
     st.download_button("Export risk table",report(df,hist).to_csv(index=False),"liquidity-"+str(today().date())+".csv","text/csv")
     st.subheader("Indicator history")
     a,b=st.columns([3,1])
