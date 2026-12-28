@@ -2,7 +2,8 @@ name: Daily liquidity report
 on:
   workflow_dispatch:
   schedule:
-    - cron: '30 23 * * 1-5'
+    - cron: '30 18 * * *'
+      timezone: America/Chicago
 permissions:
   contents: read
 jobs:
@@ -15,8 +16,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'pandas>=2.2,<3' requests
-      - run: python monitor.py
+      - run: python daily_email.py
         env:
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
       - uses: actions/upload-artifact@v4
         if: always()
